@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Book {{ room.name }} | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="booking-layout">
+    <div class="booking-form-panel">
+        <a class="back-link" href="{% url 'rooms:detail' room.pk %}"><span aria-hidden="true">&#8592;</span> Back to room</a>
+        <p class="eyebrow">Reserve your stay</p>
+        <h1>Book {{ room.name }}</h1>
+        <p class="booking-intro">Room {{ room.room_number }} · Up to {{ room.capacity }} guests · ${{ room.price_per_night }} per night</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.check_in.id_for_label }}">Check-in</label>
+                {{ form.check_in }}
+                {% for error in form.check_in.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.check_out.id_for_label }}">Check-out</label>
+                {{ form.check_out }}
+                {% for error in form.check_out.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.guests.id_for_label }}">Guests</label>
+                {{ form.guests }}
+                {% for error in form.guests.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <button class="btn btn-primary w-100 mt-2" type="submit">Confirm booking</button>
+        </form>
+    </div>
+
+    <aside class="booking-room-summary">
+        {% if room.image %}<img src="{{ room.image.url }}" alt="{{ room.name }}">{% else %}<div class="room-image-placeholder" aria-hidden="true"><span>H</span></div>{% endif %}
+        <div>
+            <p class="eyebrow">Your room</p>
+            <h2>{{ room.name }}</h2>
+            <p>Room {{ room.room_number }} · Capacity {{ room.capacity }}</p>
+            <strong>${{ room.price_per_night }} <span>/ night</span></strong>
+        </div>
+    </aside>
+</section>
+{% endblock %}

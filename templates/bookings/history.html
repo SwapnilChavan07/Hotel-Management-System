@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}My bookings | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="booking-history">
+    <header class="booking-history-header">
+        <p class="eyebrow">Your stays</p>
+        <h1>My bookings</h1>
+        <p>Review your reservations and manage upcoming stays.</p>
+    </header>
+
+    {% if page_obj.object_list %}
+        {% if upcoming_bookings %}
+            <section class="booking-history-group" aria-labelledby="upcoming-heading">
+                <h2 id="upcoming-heading">Upcoming stays</h2>
+                {% for booking in upcoming_bookings %}
+                    {% include 'bookings/partials/booking_card.html' with booking=booking today=today %}
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if past_bookings %}
+            <section class="booking-history-group" aria-labelledby="past-heading">
+                <h2 id="past-heading">Past or started stays</h2>
+                {% for booking in past_bookings %}
+                    {% include 'bookings/partials/booking_card.html' with booking=booking today=today %}
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if cancelled_bookings %}
+            <section class="booking-history-group" aria-labelledby="cancelled-heading">
+                <h2 id="cancelled-heading">Cancelled stays</h2>
+                {% for booking in cancelled_bookings %}
+                    {% include 'bookings/partials/booking_card.html' with booking=booking today=today %}
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if page_obj.has_other_pages %}
+            <nav class="room-pagination" aria-label="Booking history pages">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous page">Previous</a></li>
+                    {% endif %}
+                    {% for page_number in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_number == page_obj.number %}active{% endif %}">
+                            <a class="page-link" href="?page={{ page_number }}" {% if page_number == page_obj.number %}aria-current="page"{% endif %}>{{ page_number }}</a>
+                        </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next page">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="empty-rooms">
+            <span class="empty-rooms-mark" aria-hidden="true">H</span>
+            <h2>You have no bookings yet.</h2>
+            <p>Your confirmed stays will appear here.</p>
+            <a class="btn btn-primary mt-3" href="{% url 'rooms:list' %}">Browse rooms</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

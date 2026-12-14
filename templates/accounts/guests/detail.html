@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ guest.full_name }} | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="management-page">
+	<a class="back-link" href="{% url 'accounts:guest-list' %}">Back to guests</a>
+	<div class="management-header mt-3">
+		<div>
+			<p class="eyebrow">Guest profile</p>
+			<h1>{{ guest.full_name }}</h1>
+		</div>
+		<div class="d-flex gap-2">
+			<a class="btn btn-outline-primary" href="{% url 'accounts:guest-edit' guest.pk %}">Edit guest</a>
+			<form method="post" action="{% url 'accounts:guest-delete' guest.pk %}" onsubmit="return confirm('Delete this guest?');">
+				{% csrf_token %}
+				<button class="btn btn-outline-danger" type="submit">Delete</button>
+			</form>
+		</div>
+	</div>
+
+	<div class="profile-card">
+		<dl class="row mb-0">
+			<dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ guest.phone }}</dd>
+			<dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ guest.email|default:'-' }}</dd>
+			<dt class="col-sm-3">ID proof</dt><dd class="col-sm-9">{{ guest.id_proof|default:'-' }}</dd>
+			<dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ guest.address|default:'-'|linebreaksbr }}</dd>
+			<dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ guest.created_at|date:'M j, Y g:i A' }}</dd>
+		</dl>
+	</div>
+</section>
+{% endblock %}

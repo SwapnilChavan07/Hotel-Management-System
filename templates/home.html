@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <header class="dashboard-header">
+        <div>
+            <p class="eyebrow">{{ today|date:'l, F j, Y' }}</p>
+            <h1>Hotel overview</h1>
+            <p>Monitor room availability, bookings, arrivals, and revenue.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'rooms:list' %}">
+            <span aria-hidden="true">＋</span> New booking
+        </a>
+    </header>
+
+    <div class="stat-grid">
+        <article class="stat-card stat-card-primary">
+            <div class="stat-icon" aria-hidden="true">01</div>
+            <div>
+                <span>Available rooms</span>
+                <strong>{{ available_room_count }}</strong>
+                <small>of {{ active_room_count }} active rooms</small>
+            </div>
+        </article>
+        <article class="stat-card stat-card-peach">
+            <div class="stat-icon" aria-hidden="true">02</div>
+            <div>
+                <span>Booked rooms</span>
+                <strong>{{ booked_room_count }}</strong>
+                <small>occupied today</small>
+            </div>
+        </article>
+        <article class="stat-card stat-card-mint">
+            <div class="stat-icon" aria-hidden="true">03</div>
+            <div>
+                <span>Today's check-ins</span>
+                <strong>{{ today_checkin_count }}</strong>
+                <small>confirmed arrivals</small>
+            </div>
+        </article>
+        <article class="stat-card stat-card-dark">
+            <div class="stat-icon" aria-hidden="true">04</div>
+            <div>
+                <span>Booking revenue</span>
+                <strong>${{ total_revenue }}</strong>
+                <small>confirmed reservations</small>
+            </div>
+        </article>
+    </div>
+
+    <section class="dashboard-room-section">
+        <div class="dashboard-panel-header dashboard-room-header">
+            <div>
+                <p class="eyebrow">Live inventory</p>
+                <h2>Room availability</h2>
+            </div>
+            <div class="room-status-legend" aria-label="Room status legend">
+                <span><i class="status-dot status-dot-available"></i>Available</span>
+                <span><i class="status-dot status-dot-booked"></i>Booked</span>
+            </div>
+        </div>
+
+        <div class="dashboard-room-grid">
+            {% for room in room_page.object_list %}
+            <article class="dashboard-room-card {% if room.dashboard_status == 'Booked' %}dashboard-room-booked{% endif %}">
+                <div class="dashboard-room-card-top">
+                    <span class="room-number-badge">Room {{ room.room_number }}</span>
+                    <span class="room-state room-state-{% if room.dashboard_status == 'Booked' %}booked{% else %}available{% endif %}">
+                        {{ room.dashboard_status }}
+                    </span>
+                </div>
+                <h3>{{ room.name }}</h3>
+                <p>{{ room.capacity }} guests · ${{ room.price_per_night }}/night</p>
+                {% if room.booking_end_date %}
+                <div class="booking-end-date">
+                    <span>Booking ends</span>
+                    <strong>{{ room.booking_end_date|date:'M j, Y' }}</strong>
+                    {% if room.occupying_guest %}
+                    <small>{{ room.occupying_guest.username }}</small>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="room-ready">
+                    Ready for a new guest
+                </div>
+                {% endif %}
+                <a href="{% if room.dashboard_status == 'Available' %}{% url 'rooms:detail' room.pk %}{% else %}{% url 'rooms:detail' room.pk %}{% endif %}">
+                    View room <span aria-hidden="true">→</span>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% if room_page.has_other_pages %}
+        <nav class="room-pagination" aria-label="Dashboard room pages">
+            <ul class="pagination">
+                {% if room_page.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ room_page.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+                {% for page_number in room_page.paginator.page_range %}
+                <li class="page-item {% if page_number == room_page.number %}active{% endif %}">
+                    <a class="page-link" href="?page={{ page_number }}">{{ page_number }}</a>
+                </li>
+                {% endfor %}
+                {% if room_page.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ room_page.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </section>
+
+    <div class="dashboard-layout">
+        <section class="dashboard-panel dashboard-recent">
+            <div class="dashboard-panel-header">
+                <div>
+                    <p class="eyebrow">Latest activity</p>
+                    <h2>Recent bookings</h2>
+                </div>
+                {% if user.is_authenticated %}
+                <a href="{% url 'bookings:history' %}">View mine</a>
+                {% endif %}
+            </div>
+            <div class="recent-booking-list">
+                {% for booking in recent_bookings %}
+                <article class="recent-booking">
+                    <div class="recent-room-mark">{{ booking.room.room_number }}</div>
+                    <div class="recent-booking-main">
+                        <h3>{{ booking.room.name }}</h3>
+                        <p>{{ booking.user.username }} · {{ booking.check_in|date:'M j' }}–{{ booking.check_out|date:'M j, Y' }}</p>
+                    </div>
+                    <strong>${{ booking.total_amount }}</strong>
+                    <span class="status-chip {% if booking.status == 'CONFIRMED' %}status-confirmed{% else %}status-cancelled{% endif %}">
+                        {{ booking.get_status_display }}
+                    </span>
+                </article>
+                {% empty %}
+                <div class="dashboard-empty">No bookings have been created yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <aside class="dashboard-panel dashboard-actions">
+            <p class="eyebrow">Quick actions</p>
+            <h2>Manage property</h2>
+            <a href="{% url 'rooms:list' %}">
+                <span>Browse rooms</span><strong>→</strong>
+            </a>
+            <a href="{% url 'accounts:guest-list' %}">
+                <span>Guest directory</span><strong>→</strong>
+            </a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:login' %}">
+                <span>Guest login</span><strong>→</strong>
+            </a>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+{% endblock %}

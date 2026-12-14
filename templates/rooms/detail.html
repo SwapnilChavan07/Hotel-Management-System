@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ room.name }} | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<article class="room-detail">
+    <a class="back-link" href="{% url 'rooms:list' %}"><span aria-hidden="true">&#8592;</span> All rooms</a>
+    <div class="room-detail-layout">
+        <div class="room-detail-image">
+            {% if room.image %}
+                <img src="{{ room.image.url }}" alt="{{ room.name }}">
+            {% else %}
+                <div class="room-image-placeholder" aria-hidden="true"><span>H</span></div>
+            {% endif %}
+        </div>
+        <div class="room-detail-content">
+            <p class="eyebrow">Room {{ room.room_number }}</p>
+            <h1>{{ room.name }}</h1>
+            <p class="room-detail-description">{{ room.description|default:'A comfortable space for a restful stay.'|linebreaksbr }}</p>
+            <div class="room-detail-facts">
+                <div><span class="fact-label">Capacity</span><strong>Up to {{ room.capacity }} {% if room.capacity == 1 %}guest{% else %}guests{% endif %}</strong></div>
+                <div><span class="fact-label">Price per night</span><strong>${{ room.price_per_night }}</strong></div>
+            </div>
+            <a class="btn btn-primary room-book-button" href="{% url 'bookings:create' room.pk %}">Book this room</a>
+        </div>
+    </div>
+</article>
+{% endblock %}

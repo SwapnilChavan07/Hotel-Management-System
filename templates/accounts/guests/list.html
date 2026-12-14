@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Guest Management | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="management-page">
+	<div class="management-header">
+		<div>
+			<p class="eyebrow">Guest records</p>
+			<h1>Guests</h1>
+		</div>
+		<a class="btn btn-primary" href="{% url 'accounts:guest-create' %}">Add guest</a>
+	</div>
+
+	<form class="management-search" method="get">
+		<div class="input-group">
+			<input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search name, phone, email or ID proof">
+			<button class="btn btn-outline-primary" type="submit">Search</button>
+		</div>
+	</form>
+
+	<div class="table-responsive management-table">
+		<table class="table align-middle">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Phone</th>
+					<th>Email</th>
+					<th>ID proof</th>
+					<th class="text-end">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for guest in page_obj %}
+				<tr>
+					<td><a href="{% url 'accounts:guest-detail' guest.pk %}">{{ guest.full_name }}</a></td>
+					<td>{{ guest.phone }}</td>
+					<td>{{ guest.email|default:'-' }}</td>
+					<td>{{ guest.id_proof|default:'-' }}</td>
+					<td class="text-end">
+						<a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:guest-edit' guest.pk %}">Edit</a>
+						<form class="d-inline" method="post" action="{% url 'accounts:guest-delete' guest.pk %}" onsubmit="return confirm('Delete this guest?');">
+							{% csrf_token %}
+							<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+						</form>
+					</td>
+				</tr>
+				{% empty %}
+				<tr><td colspan="5" class="text-center py-5">No guests found.</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	{% if page_obj.has_other_pages %}
+	<nav aria-label="Guest pages">
+		<ul class="pagination justify-content-center">
+			{% if page_obj.has_previous %}
+			<li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+			{% endif %}
+			{% for page_number in page_obj.paginator.page_range %}
+			<li class="page-item {% if page_number == page_obj.number %}active{% endif %}">
+				<a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_number }}">{{ page_number }}</a>
+			</li>
+			{% endfor %}
+			{% if page_obj.has_next %}
+			<li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+			{% endif %}
+		</ul>
+	</nav>
+	{% endif %}
+</section>
+{% endblock %}

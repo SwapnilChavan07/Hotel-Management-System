@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Rooms | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="room-index">
+    <header class="room-index-header">
+        <div>
+            <p class="eyebrow">Find your place</p>
+            <h1>Rooms to settle into.</h1>
+            <p class="room-index-copy">Thoughtful spaces for a restful stay.</p>
+        </div>
+        <span class="room-count">{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}room{% else %}rooms{% endif %}</span>
+    </header>
+
+    <form class="room-search-form" method="get" action="{% url 'rooms:list' %}">
+        <div class="room-search-fields room-search-fields-expanded">
+            <div>
+                <label class="form-label" for="{{ search_form.check_in.id_for_label }}">Check-in</label>
+                {{ search_form.check_in }}
+                {% for error in search_form.check_in.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div>
+                <label class="form-label" for="{{ search_form.check_out.id_for_label }}">Check-out</label>
+                {{ search_form.check_out }}
+                {% for error in search_form.check_out.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div>
+                <label class="form-label" for="{{ search_form.search.id_for_label }}">Room</label>
+                {{ search_form.search }}
+            </div>
+            <div>
+                <label class="form-label" for="{{ search_form.capacity.id_for_label }}">Minimum capacity</label>
+                {{ search_form.capacity }}
+            </div>
+            <div>
+                <label class="form-label" for="{{ search_form.max_price.id_for_label }}">Max price/night</label>
+                {{ search_form.max_price }}
+            </div>
+            <div class="room-filter-actions">
+                <button class="btn btn-primary" type="submit">Apply filters</button>
+                <a class="btn btn-outline-secondary" href="{% url 'rooms:list' %}">Clear</a>
+            </div>
+        </div>
+        {% for error in search_form.non_field_errors %}<div class="invalid-feedback d-block mt-2">{{ error }}</div>{% endfor %}
+    </form>
+
+    {% if page_obj.object_list %}
+        <div class="room-grid">
+            {% for room in page_obj %}
+                <article class="room-card">
+                    <a class="room-card-image" href="{% url 'rooms:detail' room.pk %}" aria-label="View {{ room.name }}">
+                        {% if room.image %}
+                            <img src="{{ room.image.url }}" alt="{{ room.name }}">
+                        {% else %}
+                            <div class="room-image-placeholder" aria-hidden="true"><span>H</span></div>
+                        {% endif %}
+                    </a>
+                    <div class="room-card-body">
+                        <div class="room-card-heading">
+                            <h2><a href="{% url 'rooms:detail' room.pk %}">{{ room.name }}</a></h2>
+                            <span class="room-price">${{ room.price_per_night }} <small>/ night</small></span>
+                        </div>
+                        <p class="room-card-summary">{{ room.description|default:'A comfortable space for your stay.'|truncatewords:18 }}</p>
+                        <div class="room-card-meta">
+                            <span>Room {{ room.room_number }}</span>
+                            <span>Up to {{ room.capacity }} {% if room.capacity == 1 %}guest{% else %}guests{% endif %}</span>
+                        </div>
+                        <a class="room-card-link" href="{% url 'rooms:detail' room.pk %}">View room <span aria-hidden="true">&#8594;</span></a>
+                        <a class="btn btn-primary btn-sm room-card-book" href="{% url 'bookings:create' room.pk %}{% if search_form.check_in.value and search_form.check_out.value %}?check_in={{ search_form.check_in.value|urlencode }}&amp;check_out={{ search_form.check_out.value|urlencode }}{% endif %}">Book this room</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="room-pagination" aria-label="Room pages">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous page">Previous</a></li>
+                    {% endif %}
+                    {% for page_number in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_number == page_obj.number %}active{% endif %}">
+                            <a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_number }}" {% if page_number == page_obj.number %}aria-current="page"{% endif %}>{{ page_number }}</a>
+                        </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next page">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="empty-rooms">
+            <span class="empty-rooms-mark" aria-hidden="true">H</span>
+            {% if searched and not search_has_errors %}
+                <h2>No rooms are available for those dates.</h2>
+                <p>Try changing your check-in or check-out dates.</p>
+            {% else %}
+                <h2>There are no rooms available just yet.</h2>
+                <p>Please check back soon for a place to unwind.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

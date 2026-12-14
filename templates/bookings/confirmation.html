@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking confirmed | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="confirmation-page">
+    <div class="confirmation-heading">
+        <span class="confirmation-check" aria-hidden="true">&#10003;</span>
+        <p class="eyebrow">Booking confirmed</p>
+        <h1>Your stay is reserved.</h1>
+        <p>Keep this reference for your records.</p>
+        <strong class="booking-reference">{{ booking.booking_reference }}</strong>
+    </div>
+
+    <div class="confirmation-details">
+        <div class="confirmation-room">
+            {% if booking.room.image %}<img src="{{ booking.room.image.url }}" alt="{{ booking.room.name }}">{% else %}<div class="room-image-placeholder" aria-hidden="true"><span>H</span></div>{% endif %}
+            <div>
+                <p class="eyebrow">Room {{ booking.room.room_number }}</p>
+                <h2>{{ booking.room.name }}</h2>
+            </div>
+        </div>
+        <dl class="booking-summary-list">
+            <div><dt>Check-in</dt><dd>{{ booking.check_in|date:'F j, Y' }}</dd></div>
+            <div><dt>Check-out</dt><dd>{{ booking.check_out|date:'F j, Y' }}</dd></div>
+            <div><dt>Nights</dt><dd>{{ number_of_nights }}</dd></div>
+            <div><dt>Guests</dt><dd>{{ booking.guests }}</dd></div>
+            <div><dt>Price per night</dt><dd>${{ booking.price_per_night }}</dd></div>
+            <div><dt>Status</dt><dd>{{ booking.get_status_display }}</dd></div>
+            <div class="booking-total"><dt>Total amount</dt><dd>${{ booking.total_amount }}</dd></div>
+        </dl>
+        <a class="back-link" href="{% url 'rooms:list' %}">Browse rooms <span aria-hidden="true">&#8594;</span></a>
+    </div>
+</section>
+{% endblock %}

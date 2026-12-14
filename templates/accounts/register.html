@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Create account | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-showcase auth-showcase-register">
+        <a class="auth-brand" href="{% url 'home' %}">Aurelia<span>Hotels</span></a>
+        <div class="auth-showcase-copy">
+            <p class="eyebrow">Join Aurelia</p>
+            <h1>Make every arrival feel like coming home.</h1>
+            <p>Create your guest profile and discover comfortable, effortless stays.</p>
+        </div>
+        <div class="auth-showcase-footer">Stay inspired. Travel well.</div>
+    </div>
+    <div class="auth-form-side">
+        <div class="auth-panel auth-panel-modern">
+        <p class="eyebrow">Guest registration</p>
+        <h2>Create your account</h2>
+        <p class="form-intro">Enter a few details to get started.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label|title }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary w-100 mt-2" type="submit">Create free account</button>
+        </form>
+        <p class="form-footer">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

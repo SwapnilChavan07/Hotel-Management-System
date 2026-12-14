@@ -1,0 +1,40 @@
+<article class="booking-history-card">
+    <div class="booking-history-card-top">
+        <div>
+            <p class="booking-reference-label">Reference</p>
+            <strong class="booking-reference">{{ booking.booking_reference }}</strong>
+            <p class="booking-username">Guest: <strong>{{ booking.user.username }}</strong></p>
+        </div>
+        <div class="booking-badges">
+            <span class="stay-badge {% if booking.status == 'CANCELLED' %}stay-cancelled{% elif booking.check_in >= today %}stay-upcoming{% else %}stay-past{% endif %}">
+                {% if booking.status == 'CANCELLED' %}Cancelled{% elif booking.check_in >= today %}Upcoming{% else %}Past / started{% endif %}
+            </span>
+            <span class="status-chip {% if booking.status == 'CONFIRMED' %}status-confirmed{% else %}status-cancelled{% endif %}">{{ booking.get_status_display }}</span>
+        </div>
+    </div>
+
+    <div class="booking-history-card-main">
+        <div>
+            <h3>{{ booking.room.name }}</h3>
+            <p>Room {{ booking.room.room_number }} · {{ booking.guests }} {% if booking.guests == 1 %}guest{% else %}guests{% endif %}</p>
+        </div>
+        <div class="booking-dates">
+            <div><span>Check-in</span><strong>{{ booking.check_in|date:'M j, Y' }}</strong></div>
+            <div><span>Check-out</span><strong>{{ booking.check_out|date:'M j, Y' }}</strong></div>
+        </div>
+        <div class="booking-amount">
+            <span>Total</span>
+            <strong>${{ booking.total_amount }}</strong>
+        </div>
+    </div>
+
+    <footer class="booking-history-card-footer">
+        <span>Booked {{ booking.created_at|date:'M j, Y, g:i A' }}</span>
+        {% if booking.status == 'CONFIRMED' and booking.check_in >= today %}
+            <form method="post" action="{% url 'bookings:cancel' booking.pk %}" onsubmit="return confirm('Cancel this booking?');">
+                {% csrf_token %}
+                <button class="btn btn-outline-danger btn-sm" type="submit">Cancel booking</button>
+            </form>
+        {% endif %}
+    </footer>
+</article>

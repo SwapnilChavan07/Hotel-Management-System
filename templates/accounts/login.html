@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Log in | Aurelia Hotels{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-showcase auth-showcase-login">
+        <a class="auth-brand" href="{% url 'home' %}">Aurelia<span>Hotels</span></a>
+        <div class="auth-showcase-copy">
+            <p class="eyebrow">Welcome back</p>
+            <h1>Exceptional stays begin with a simple hello.</h1>
+            <p>Access your bookings and continue planning your next visit.</p>
+        </div>
+        <div class="auth-showcase-footer">Thoughtful stays. Memorable moments.</div>
+    </div>
+    <div class="auth-form-side">
+        <div class="auth-panel auth-panel-modern">
+        <p class="eyebrow">Guest portal</p>
+        <h2>Sign in to Aurelia</h2>
+        <p class="form-intro">Use your account credentials to continue.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label|title }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary w-100 mt-2" type="submit">Sign in</button>
+        </form>
+        <p class="form-footer">New to Aurelia? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}
